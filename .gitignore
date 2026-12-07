@@ -1,0 +1,20 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+.vscode/
+*.swp
+
+# Segredos e arquivos locais (nunca devem entrar neste repositório)
+.env
+.env.*
+*.pem
+*.key
+*.jwk
+secrets.*
+
+# Temporários
+*.log
+tmp/
