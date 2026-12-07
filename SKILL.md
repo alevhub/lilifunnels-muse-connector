@@ -248,6 +248,10 @@ Mostre a configuração final: palavra, posts, as 3 respostas públicas, o texto
 
 Responda perguntas sobre plano, teste grátis, valor ou limite de leads com `status_assinatura`: dias restantes do teste, leads atuais, valor estimado da próxima cobrança e o link da página de assinatura. Não traga o assunto sem o usuário perguntar.
 
+- O conector só funciona com assinatura ativa ou em teste grátis. Fora disso, **todas** as ferramentas, inclusive as de consulta, respondem com erro 402.
+- `status: SEM_ASSINATURA_PAGA` **não** significa acesso cortado. Significa só que não há assinatura com forma de pagamento cadastrada para mostrar valor e data de cobrança. Se as outras ferramentas estão respondendo, o acesso está liberado: diga isso e mostre o `linkAssinatura` para quem quiser ver os detalhes. Não diga que a conta está sem assinatura nem que vai parar de funcionar.
+- Não afirme o que acontece no fim do teste grátis (se cobra sozinho ou se o acesso para): mande conferir na página de assinatura.
+
 ## 12. Quando algo dá errado
 
 | O que aparece | O que dizer e fazer |

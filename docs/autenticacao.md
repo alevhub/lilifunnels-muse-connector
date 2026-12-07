@@ -64,23 +64,48 @@ Campos que interessam ao cliente:
 
 O documento lista outros endereços padrão do servidor de autorização (por exemplo, PAR, dispositivo e introspecção). Eles não fazem parte do fluxo do conector: a confirmar se estão ativos.
 
-## Cliente: CIMD, registro dinâmico e cliente fixo
+## Cliente: use só o ID fixo
 
-- **CIMD** (documento de metadados do cliente hospedado pelo agente): **não é suportado**. O Muse tenta primeiro esse caminho e, como não funciona, pede o ID do cliente.
-- **Cliente fixo:** o usuário digita `lilifunnels-muse` no cofre de credenciais do Muse e deixa o segredo vazio. Na tela de permissão, o cliente aparece como "Muse (Meta)".
-- **Registro dinâmico (RFC 7591):** existe em `/oauth2/register`, só para clientes públicos e com endereços de retorno de uma lista liberada. O Muse não precisa dele.
+A ordem do que acontece no Muse:
+
+1. **CIMD** (documento de metadados do cliente hospedado pelo agente): o Muse tenta primeiro. **O Lilifunnels não suporta**, então essa tentativa falha. É esperado e não é sinal de problema.
+2. **ID do cliente fixo:** depois da falha, o Muse pede o ID do cliente no cofre de credenciais. O usuário digita `lilifunnels-muse` e deixa o segredo vazio. Na tela de permissão, o cliente aparece como "Muse (Meta)".
+
+### Não use registro dinâmico (DCR)
+
+Os metadados do servidor anunciam um `registration_endpoint` (`/oauth2/register`, RFC 7591). **Com o Muse, não use.**
+
+- Não informe `registration_url` ao criar o conector.
+- Não rode "teste de registro" nem cole no cofre um ID gerado por ele.
+- O único ID válido para o Muse é `lilifunnels-muse`.
+
+Por quê: o registro cria um cliente novo, com um ID aleatório e só com os endereços de retorno enviados naquele pedido. Um cliente registrado e não usado é apagado depois de 1 dia. No login, um ID que já não existe, ou um endereço de retorno diferente do registrado, faz o `/oauth2/authorize` responder `400`. Foi o que aconteceu no teste de 06/12/2026: o registro gerou um ID aleatório e o login com ele deu erro 400.
+
+O registro dinâmico existe para outros clientes, que se registram sozinhos a cada conexão. Não faz parte do caminho do Muse.
+
+### Segredo em branco
+
+O cliente é público: `token_endpoint_auth_method=none`. Não existe segredo.
+
+- No cofre, o campo do segredo fica vazio. Nada de espaço, traço ou texto de preenchimento.
+- O formulário do cofre não pode tratar o segredo como obrigatório para este conector.
+- O cliente não deve enviar `client_secret` nem cabeçalho `Authorization: Basic` ao `/oauth2/token`. A confirmar: o que o servidor responde se um segredo for enviado mesmo assim; o esperado é a troca do código falhar.
+
+Ponto em aberto: nas duas primeiras tentativas de 06/12/2026, o formulário do cofre do Muse mostrou um erro genérico antes de qualquer digitação. Não foi possível saber se a causa era o segredo vazio. Se acontecer de novo, anote a tela e a mensagem.
 
 Nunca peça ao usuário para digitar o ID do cliente, senha ou token no chat. O ID vai no campo do cofre; o login é feito na página do Lilifunnels.
 
 ## Endereços de retorno
 
-A comparação é exata (esquema, domínio e caminho, sem barra a mais). Estão liberados para o cliente `lilifunnels-muse`:
+Estão liberados para o cliente `lilifunnels-muse`, e só estes:
 
+- `https://agent.meta.ai/api/hatch/oauth/callback`
 - `https://muse.ai/api/hatch/oauth/callback`
 - `https://platform.muse.ai/oauth/credential-test/callback` (teste de credencial da plataforma)
-- `https://agent.meta.ai/api/hatch/oauth/callback`
 
-Um endereço diferente desses faz o `/oauth2/authorize` responder `400`, com `redirect_uri` na descrição do erro.
+**A comparação é exata**, caractere por caractere: esquema `https`, domínio, caminho, sem barra no fim, sem parâmetros a mais. `https://muse.ai/api/hatch/oauth/callback/` (com barra) é recusado.
+
+Um endereço diferente desses faz o `/oauth2/authorize` responder `400`, com `redirect_uri` na descrição do erro. Nesse caso o erro aparece na própria página, sem voltar ao Muse, porque o servidor não redireciona para um endereço em que não confia.
 
 ## Pedido de autorização
 
@@ -97,7 +122,9 @@ Um endereço diferente desses faz o `/oauth2/authorize` responder `400`, com `re
 | `code_challenge_method` | `S256` |
 | `resource` | `https://api.lilifunnels.com/mcp/lilifunnels` (RFC 8707) |
 
-Sobre o `resource`: se for enviado, precisa ser o endereço do conector e combinar com os escopos pedidos; outro valor é recusado com `invalid_target`. O token sai preso a esse endereço (campo `aud`), e o conector só aceita tokens emitidos para ele.
+Sobre o `resource`: **envie sempre, e exatamente `https://api.lilifunnels.com/mcp/lilifunnels`**, igual ao endereço do conector, sem barra no fim. Qualquer outro valor é recusado com `invalid_target`, e o mesmo acontece se os escopos pedidos não forem deste conector. O servidor hoje aceita o pedido sem `resource` (o destino do token sai dos escopos), mas não conte com isso: mande o parâmetro. O token sai preso a esse endereço (campo `aud`), e o conector só aceita tokens emitidos para ele.
+
+Sobre o `scope`: `lilifunnels:read` tem de estar sempre na lista. Sem ele, o login até conclui, mas toda chamada ao conector volta `403`.
 
 O que o usuário vê:
 
@@ -125,7 +152,7 @@ O token de renovação é rotativo: guarde sempre o último recebido.
 | `lilifunnels:publish` | escrita | Gerar arte, abrir prévia, preparar envio de mídia, publicar e agendar, cancelar agendamento, responder comentários. |
 | `lilifunnels:manage` | escrita | Criar e alterar automações, modelos de e-mail e campanhas de e-mail. |
 
-**Somente leitura:** peça apenas `scope=lilifunnels:read`. O token sai sem os escopos de escrita e toda ferramenta de escrita é recusada com uma mensagem de falta de permissão. Nada precisa ser configurado no Lilifunnels.
+**Somente leitura:** peça apenas `scope=lilifunnels:read`, e não os três juntos. O token sai sem os escopos de escrita e toda ferramenta de escrita é recusada com uma mensagem de falta de permissão. Nada precisa ser configurado no Lilifunnels.
 
 Como pedir só leitura no Muse: informe o escopo `lilifunnels:read` ao criar o conector (o [README](../README.md) tem o texto pronto). A confirmar: em que tela do Muse o usuário escolhe os escopos.
 
@@ -143,13 +170,35 @@ Para trocar os escopos de uma conexão existente, refaça a conexão: tokens ant
 
 A empresa vem sempre do token. Nenhuma ferramenta aceita um identificador de empresa como parâmetro.
 
+## Assinatura
+
+Depois do token, cada chamada confere a assinatura do Lilifunnels da empresa.
+
+- **Acesso liberado:** assinatura com situação **ativa** ou **em teste grátis**. Vale para leitura e escrita.
+- **Acesso bloqueado:** qualquer outra situação (teste encerrado, pagamento pendente, cancelada, sem assinatura). O conector responde `402` em todas as chamadas, **inclusive as de leitura**. Não existe leitura sem assinatura.
+- Regularizada a assinatura, o conector volta a responder. Não é preciso refazer a conexão: o token continua valendo.
+- A tela de permissão também avisa quando a empresa não tem assinatura do produto.
+
+A confirmar: o que acontece no fim do teste grátis (se a cobrança começa sozinha ou se o acesso para até o pagamento).
+
+### `status_assinatura` e o valor `SEM_ASSINATURA_PAGA`
+
+A ferramenta `status_assinatura` usa um critério mais estreito que o do acesso: ela só mostra assinatura que tenha forma de pagamento cadastrada, porque é daí que vêm o valor e a data da próxima cobrança. Quando não encontra, devolve `status: SEM_ASSINATURA_PAGA` e o `linkAssinatura`.
+
+Por isso é possível, e não é erro, a conexão funcionar e `status_assinatura` responder `SEM_ASSINATURA_PAGA`: a empresa tem acesso liberado, mas sem cobrança cadastrada. Foi o que se viu no teste de 06/12/2026.
+
+Regra prática: **acesso cortado = erro `402`**. `SEM_ASSINATURA_PAGA` sozinho não corta nada.
+
 ## Respostas de erro
 
 | Resposta | Quando | O que fazer |
 |---|---|---|
+| `400` no `/oauth2/authorize`, com `client_id` na descrição | ID de cliente desconhecido (por exemplo, gerado por registro dinâmico e já apagado) | usar `lilifunnels-muse` |
+| `400` no `/oauth2/authorize`, com `redirect_uri` na descrição | endereço de retorno diferente dos liberados | usar um dos três endereços, sem barra no fim |
+| `invalid_target` | `resource` diferente do endereço do conector | enviar `https://api.lilifunnels.com/mcp/lilifunnels` |
 | `401` com `WWW-Authenticate` | sem token, token vencido, revogado ou emitido para outro destino | renovar o token; se não der, refazer a conexão |
 | `403` com `insufficient_scope` | token sem `lilifunnels:read` | refazer a conexão pedindo o escopo |
-| `402` | assinatura do Lilifunnels inativa ou com pagamento pendente | o usuário regulariza no painel |
+| `402` | assinatura do Lilifunnels fora de "ativa" e "em teste grátis"; atinge leitura e escrita | o usuário regulariza em https://www.lilifunnels.com/assinatura |
 | erro da ferramenta: "nao tem permissao para esta acao" / "Reconecte o Lilifunnels" | falta `lilifunnels:publish` ou `lilifunnels:manage` | refazer a conexão com o escopo, se o usuário quiser |
 | erro da ferramenta: "Limite de consultas por minuto atingido" | limite de chamadas | esperar um minuto |
 

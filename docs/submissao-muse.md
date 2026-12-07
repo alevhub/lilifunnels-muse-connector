@@ -65,6 +65,10 @@ Respostas-base, tiradas do código. Revisar antes de enviar.
 - [x] Parâmetro `resource` aceito e token preso ao endereço do conector.
 - [x] Marcação de leitura e escrita em cada ferramenta (`readOnlyHint`, `destructiveHint`, `openWorldHint`).
 - [x] Documentação: [docs/autenticacao.md](autenticacao.md).
+- [ ] No formulário da plataforma, **não preencher** o endereço de registro dinâmico (`registration_url`) e não usar ID gerado por teste de registro. No teste de 06/12/2026 isso gerou um ID aleatório que deu erro 400 no login. Informar só o ID fixo `lilifunnels-muse`.
+- [ ] Confirmar que o formulário aceita o segredo do cliente **em branco** (campo não obrigatório). Nas duas primeiras tentativas de 06/12/2026 o formulário do cofre deu erro genérico antes da digitação; causa **a confirmar**.
+- [ ] Informar o `resource` exatamente igual ao endereço do conector.
+- [ ] Incluir sempre `lilifunnels:read` nos escopos (sem ele o conector responde 403).
 - [ ] CIMD (documento de metadados do cliente): **não suportado**. O Muse cai no ID digitado pelo usuário. Avaliar se a plataforma exige CIMD para aprovação: **a confirmar**.
 - [ ] Rodar o teste de credencial da plataforma (retorno em `platform.muse.ai/oauth/credential-test/callback`) e guardar o resultado: **falta fazer**.
 - [ ] Se a Meta usar outro endereço de retorno, liberar no servidor antes do envio: **a confirmar** depois do teste.
@@ -76,7 +80,9 @@ A Meta precisa de uma conta em que o revisor entre só com usuário e senha, sem
 
 - [ ] Criar uma empresa de teste no Lilifunnels só para a revisão: **falta fazer**.
 - [ ] Conferir que o login dessa conta não pede código por SMS, por e-mail nem segundo fator: **a confirmar** como o login se comporta hoje.
-- [ ] Assinatura ativa ou teste grátis que **não vença durante a revisão** (sem isso o conector responde 402).
+- [ ] Assinatura ativa ou teste grátis que **não vença durante a revisão**. Sem isso o conector responde 402 em tudo, inclusive nas consultas.
+- [ ] Avisar o revisor de que `status_assinatura` pode responder `SEM_ASSINATURA_PAGA` numa conta de teste sem cobrança cadastrada, e que isso não é falha.
+- [ ] Definir e documentar o que acontece no fim do teste grátis: **a confirmar**.
 - [ ] Usuário com permissão de escrita (para poder liberar `lilifunnels:publish` e `lilifunnels:manage`).
 - [ ] Instagram profissional de teste conectado, de preferência por Facebook Login (libera concorrentes e hashtags) e com 100 ou mais seguidores (libera público e série de seguidores). Se não tiver 100 seguidores, avisar o revisor de que `publico_conta` volta sem dado.
 - [ ] Alguns posts publicados, com comentários, para as consultas terem o que mostrar.

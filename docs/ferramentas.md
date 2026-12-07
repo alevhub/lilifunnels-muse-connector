@@ -30,7 +30,7 @@ Toda ferramenta de **escrita sensível**, e também `criar_template_email`, exig
 |---|---|---|
 | Sem token, token vencido, revogado ou de outro destino | HTTP `401` com `WWW-Authenticate` | Renova o token ou pede para conectar de novo |
 | Token sem `lilifunnels:read` | HTTP `403`, `insufficient_scope` | Pede para conectar de novo |
-| Assinatura inativa ou pagamento pendente | HTTP `402` ("Assinatura do LiliFunnels necessaria ou pagamento pendente"), ou erro da ferramenta "Assinatura ativa do LiliFunnels necessaria para usar este conector." | Orienta a regularizar a assinatura no painel |
+| Assinatura inativa ou pagamento pendente | HTTP `402` ("Assinatura do LiliFunnels necessaria ou pagamento pendente"), ou erro da ferramenta "Assinatura ativa do LiliFunnels necessaria para usar este conector." | Orienta a regularizar a assinatura no painel. Atinge todas as ferramentas, inclusive as de leitura: o acesso exige assinatura ativa ou em teste grátis. |
 | Falta `lilifunnels:publish` | Erro da ferramenta: "Este conector nao tem permissao para esta acao (...). Reconecte o Lilifunnels e autorize a publicacao." | Explica que a conexão não tem essa permissão |
 | Falta `lilifunnels:manage` | Erro da ferramenta: "Reconecte o Lilifunnels para autorizar automacoes e e-mails (escopo lilifunnels:manage)." | Idem |
 | Sem `confirmadoPeloUsuario=true` | Erro da ferramenta: "Acao nao confirmada: confirmadoPeloUsuario precisa ser true." | Mostra a configuração e pede o "sim" |
@@ -92,7 +92,7 @@ Toda ferramenta de **escrita sensível**, e também `criar_template_email`, exig
 | `listar_leads` | Leads que entraram no período, do mais recente ao mais antigo. | `dataInicio`, `dataFim`, `listaId`, `limite` (padrão 50, máx. 100) | Primeiro nome, e-mail e telefone **mascarados**, @ do Instagram, listas, pontuação e tags. | Leitura | nenhum | nenhum | Dados pessoais saem mascarados. |
 | `contatos_instagram` | Pessoas que interagiram com as automações do Instagram. | `limite` (padrão 50, máx. 200) | Totais por etapa de captura e origem, quantas deixaram e-mail ou telefone, quantas viraram lead e as interações mais recentes. | Leitura | nenhum | nenhum | — |
 | `listar_listas` | Listas da conta. | nenhuma | Até 100 listas, com id e nome. | Leitura | nenhum | nenhum | Máx. 100 listas. |
-| `status_assinatura` | Situação da assinatura. | nenhuma | `status` (`EM_TESTE`, `ATIVO` ou `SEM_ASSINATURA_PAGA`), `emTeste`, `testeTerminaEm`, `diasRestantesTeste`, `proximaCobrancaEm`, `leadsAtivos`, `leadsCobertosPelaFaixa`, `valorProximaCobranca`, `moeda`, `linkAssinatura`. | Leitura | nenhum | nenhum | — |
+| `status_assinatura` | Situação da assinatura. | nenhuma | `status` (`EM_TESTE`, `ATIVO` ou `SEM_ASSINATURA_PAGA`), `emTeste`, `testeTerminaEm`, `diasRestantesTeste`, `proximaCobrancaEm`, `leadsAtivos`, `leadsCobertosPelaFaixa`, `valorProximaCobranca`, `moeda`, `linkAssinatura`. | Leitura | nenhum | nenhum | `SEM_ASSINATURA_PAGA` não quer dizer acesso cortado: só que não há assinatura com forma de pagamento cadastrada para mostrar valores. Com esse status vêm só `status` e `linkAssinatura`. Acesso cortado aparece como erro 402. |
 
 ## 3. Instagram: arte, prévia e publicação
 
