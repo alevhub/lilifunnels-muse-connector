@@ -207,14 +207,31 @@ Erros que quebram a automação:
 - `modo` diferente de `PUBLICA` ou `PRIVADA`: a resposta pública vai parar no Direct.
 - Primeiro Direct como `INSTAGRAM_MENSAGEM`: o Instagram bloqueia, porque a pessoa ainda não escreveu. Use `INSTAGRAM_MENSAGEM` só depois de um `AGUARDAR_EVENTO`.
 - `acao: "URL"`: o certo é `ABRIR_URL`.
+- `AGUARDAR_EVENTO` sem `proximoPassoSeVerdadeiro`: a pessoa clica no botão e nada acontece.
 
 ### Automação ligada a post agendado
 1. Aprove e agende o post (seção 6) e guarde o `id` da publicação.
 2. Monte a automação com esse `id` em `publicacoesAgendadas` e **peça a aprovação dela separadamente**.
 3. Crie ativa: ela só começa a responder quando o post for publicado, e o Lilifunnels faz essa ligação sozinho. Se o agendamento for cancelado ou falhar, a automação fica sem post (`publicacoesSemPost` em `consultar_automacao`): avise o usuário.
 
+### Captura do e-mail no Direct
+Depois da resposta privada com o botão de captura, o fluxo continua assim:
+
+1. `AGUARDAR_EVENTO` com `configEvento: { evento: "RESPOSTA_OU_POSTBACK", mensagensAceitas: ["<payload do botão>"], timeoutMinutos }`. O caminho de quem clicou vai em **`proximoPassoSeVerdadeiro`** (com `proximoPassoPadrao` o fluxo para na espera); o de quem não respondeu, em `proximoPassoSeFalso`, apontando para um `ENCERRAR` com motivo `SEM_RESPOSTA`.
+2. `COLETA_DADO` com `configColeta: { campo: "EMAIL", mensagem, mensagemErro, maximoTentativas }`. `proximoPassoPadrao` segue com o e-mail válido; `proximoPassoSeFalso` vai para um `ENCERRAR` com motivo `SEM_DADOS`.
+3. `ATRIBUIR_LISTA` com `configLista: { listaId, criarContatoSeNecessario: true, atualizarContatoExistente: true, dispararAutomacoesDaLista }`.
+4. `INSTAGRAM_MENSAGEM` com a entrega (agora liberada, porque a pessoa já escreveu) e `ENCERRAR` com motivo `CONCLUIDO`.
+
 ### Instagram + e-mail
-Se o lead deve receber e-mail depois de deixar o endereço no Direct: crie antes o fluxo de e-mail da lista (seção 9) e ative. Na automação do Instagram, depois da coleta do e-mail (`COLETA_DADO`), use `ATRIBUIR_LISTA` com `criarContatoSeNecessario=true`, `atualizarContatoExistente=true` e `dispararAutomacoesDaLista=true`. Sem esse último, o e-mail não sai.
+O e-mail de entrega cabe **na mesma automação**; não precisa de um segundo fluxo na lista.
+
+1. Confira `status_dominio_email` (seção 9): sem `prontoParaEnviar`, a conta não envia e-mail. Nesse caso, avise o usuário e monte a automação só com o Direct.
+2. Tenha o modelo de e-mail (`listar_templates_email` ou `criar_template_email`).
+3. Na automação: `tipoCanal: "SEQUENCIA"` e, depois do `ATRIBUIR_LISTA`, um passo `{ tipo: "ACAO", idTemplate, proximoPassoPadrao }`. Ele envia o modelo ao e-mail que a pessoa digitou no Direct.
+4. Ordem: a entrega pelo Direct (`INSTAGRAM_MENSAGEM`) vem **antes** do `ACAO`. Se a cota de e-mails do plano acabar, o `ACAO` encerra a execução e os passos depois dele não rodam.
+5. Com o e-mail nesta automação, deixe `dispararAutomacoesDaLista: false` no `ATRIBUIR_LISTA`. Com `true`, os fluxos que têm a lista como gatilho também disparam, e o lead pode receber e-mail em dobro.
+
+Use duas automações (um fluxo de e-mail com a lista como gatilho, mais `dispararAutomacoesDaLista: true` aqui) só quando a sequência de e-mails da lista já existe ou serve a outras entradas. Cada automação criada ocupa uma vaga do plano; alterar uma existente com `editar_automacao` não ocupa.
 
 ### Aprovar e conferir
 Mostre a configuração final: palavra, posts, as 3 respostas públicas, o texto do Direct, o link, a lista e se fica ativa ou em rascunho. Só chame `criar_automacao` com `confirmadoPeloUsuario=true` depois do "sim". Depois confira com `consultar_automacao`. Para corrigir, use `editar_automacao` (passos sempre completos, com os mesmos ids) em vez de criar outra automação para a mesma palavra.
@@ -260,6 +277,7 @@ Responda perguntas sobre plano, teste grátis, valor ou limite de leads com `sta
 | "Instagram nao conectado" ou `conectado=false` | Mandar para https://www.lilifunnels.com/settings/integrations |
 | "Assinatura ativa do LiliFunnels necessaria" ou erro 402 | A assinatura está inativa ou com pagamento pendente. Orientar a regularizar no painel do Lilifunnels. |
 | "nao tem permissao para esta acao" ou "Reconecte o Lilifunnels" | A conexão foi feita sem a permissão de publicar ou de automações. Explicar que é preciso refazer a conexão liberando essa permissão. Se o usuário escolheu só leitura, respeite: não insista. |
+| "Limite de automacoes cadastradas atingido", "Limite de e-mails atingido" ou outro limite com "Faca upgrade" | O plano chegou ao limite. Não tente de novo. Dizer qual limite foi e oferecer as saídas: upgrade (`status_assinatura` traz o link), apagar uma automação que não usa ou, no caso de automação, incluir o que falta numa existente com `editar_automacao`. |
 | "Limite de consultas por minuto atingido" | Esperar um minuto e tentar de novo. Não repita a chamada em sequência. |
 | Erro 401 | A conexão venceu ou foi desfeita. Pedir para conectar de novo. |
 | "Acao nao confirmada" | Faltou o "sim" do usuário. Mostrar a configuração e pedir a aprovação. |
