@@ -4,7 +4,9 @@ Referência de todas as ferramentas do conector `https://api.lilifunnels.com/mcp
 
 Esta página foi escrita a partir do código do servidor (descrições e parâmetros das ferramentas), na versão 1.5.0 do conector, em 07/12/2026. O que não está no código aparece como **a confirmar**. A lista que vale em cada conta é a que o próprio conector devolve ao listar as ferramentas.
 
-São 62 ferramentas no código: 34 de Instagram, leads, automações, e-mail e assinatura, 14 de YouTube e 14 de TikTok.
+São 63 ferramentas no código: 35 de Instagram, leads, listas, automações, e-mail e assinatura, 14 de YouTube e 14 de TikTok.
+
+> **`criar_lista`: a confirmar em produção.** A ferramenta entrou no código em 08/12/2026 e ainda não foi conferida em uma conexão de produção. Se ela não aparecer na lista de ferramentas da conta, a lista é criada pelo painel do Lilifunnels.
 
 > **TikTok: a confirmar em produção.** As 14 ferramentas do TikTok estão no código, mas não apareceram na lista de ferramentas de uma conexão de produção conferida em 07/12/2026. Trate-as como "podem não estar disponíveis" até confirmar.
 
@@ -20,7 +22,7 @@ São 62 ferramentas no código: 34 de Instagram, leads, automações, e-mail e a
 | **Escrita** | Cria ou prepara algo dentro da conta Lilifunnels, sem efeito para terceiros (arte, prévia, modelo de e-mail). | `readOnlyHint=false`, sem efeito externo |
 | **Escrita sensível** | Fica visível ao público, envia mensagem a terceiros, ou interrompe e altera algo que já está valendo. | `openWorldHint=true` e/ou `destructiveHint=true` |
 
-Toda ferramenta de **escrita sensível**, e também `criar_template_email`, exige `confirmadoPeloUsuario=true`. O agente só pode marcar esse campo depois de um "sim" explícito do usuário, no chat, para aquela ação. Esse campo é informado pelo agente: o servidor recusa a chamada sem ele, mas não tem como verificar por conta própria que o usuário aprovou. Por isso a regra de pedir a aprovação está no [SKILL.md](../SKILL.md).
+Toda ferramenta de **escrita sensível**, e também `criar_template_email` e `criar_lista`, exige `confirmadoPeloUsuario=true`. O agente só pode marcar esse campo depois de um "sim" explícito do usuário, no chat, para aquela ação. Esse campo é informado pelo agente: o servidor recusa a chamada sem ele, mas não tem como verificar por conta própria que o usuário aprovou. Por isso a regra de pedir a aprovação está no [SKILL.md](../SKILL.md).
 
 **Escopo:** `lilifunnels:read` é exigido em todas as chamadas. A coluna mostra o escopo adicional, quando há.
 
@@ -91,7 +93,8 @@ Toda ferramenta de **escrita sensível**, e também `criar_template_email`, exig
 | `resumo_leads` | Novos leads do período (primeiro contato). | `dataInicio`, `dataFim` | Total, por dia, por lista de entrada, por nível de pontuação e quantos vieram do Instagram. | Leitura | nenhum | nenhum | Período padrão: 30 dias. |
 | `listar_leads` | Leads que entraram no período, do mais recente ao mais antigo. | `dataInicio`, `dataFim`, `listaId`, `limite` (padrão 50, máx. 100) | Primeiro nome, e-mail e telefone **mascarados**, @ do Instagram, listas, pontuação e tags. | Leitura | nenhum | nenhum | Dados pessoais saem mascarados. |
 | `contatos_instagram` | Pessoas que interagiram com as automações do Instagram. | `limite` (padrão 50, máx. 200) | Totais por etapa de captura e origem, quantas deixaram e-mail ou telefone, quantas viraram lead e as interações mais recentes. | Leitura | nenhum | nenhum | — |
-| `listar_listas` | Listas da conta. | nenhuma | Até 100 listas, com id e nome. | Leitura | nenhum | nenhum | Máx. 100 listas. |
+| `listar_listas` | Listas da conta. | nenhuma | Até 100 listas, com id, nome e tipo (`EXCLUSIVA` ou `LIVRE`). | Leitura | nenhum | nenhum | Máx. 100 listas. |
+| `criar_lista` | Cria uma lista de contatos vazia. | `nome`* (até 100 caracteres), `tipo` (`EXCLUSIVA`, o padrão, ou `LIVRE`), `confirmadoPeloUsuario`* | A lista criada, com id, nome e tipo. | **Escrita** | `lilifunnels:manage` | Cria a lista na conta. Não adiciona contatos nem envia nada. | Recusa nome vazio, nome com mais de 100 caracteres, tipo diferente de `EXCLUSIVA` ou `LIVRE` e nome que já existe na conta (a mensagem traz o id da lista existente). O contato fica em uma só lista `EXCLUSIVA` por vez: ao entrar em outra exclusiva, sai da anterior. As listas `LIVRE` se somam. |
 | `status_assinatura` | Situação da assinatura. | nenhuma | `status` (`EM_TESTE`, `ATIVO` ou `SEM_ASSINATURA_PAGA`), `emTeste`, `testeTerminaEm`, `diasRestantesTeste`, `proximaCobrancaEm`, `leadsAtivos`, `leadsCobertosPelaFaixa`, `valorProximaCobranca`, `moeda`, `linkAssinatura`. | Leitura | nenhum | nenhum | `SEM_ASSINATURA_PAGA` não quer dizer acesso cortado: só que não há assinatura com forma de pagamento cadastrada para mostrar valores. Com esse status vêm só `status` e `linkAssinatura`. Acesso cortado aparece como erro 402. |
 
 ## 3. Instagram: arte, prévia e publicação
@@ -173,7 +176,7 @@ O resultado das automações do Instagram (quem interagiu e quantos viraram lead
 | Classe | Quantidade | Ferramentas |
 |---|---|---|
 | Leitura | 42 | Todas as de consulta das seções 1, 2, 4, 5, 6 e 7, mais `listar_midias` e `listar_publicacoes`. |
-| Escrita | 4 | `renderizar_arte`, `previsualizar_post`, `preparar_upload_midia`, `criar_template_email` |
+| Escrita | 5 | `renderizar_arte`, `previsualizar_post`, `preparar_upload_midia`, `criar_template_email`, `criar_lista` |
 | Escrita sensível | 16 | `publicar_instagram`, `cancelar_publicacao`, `responder_comentario`, `criar_automacao`, `editar_automacao`, `alterar_status_automacao`, `atualizar_template_email`, `agendar_campanha_email`, `responder_comentario_youtube`, `criar_automacao_youtube`, `alterar_status_automacao_youtube`, `publicar_youtube`, `responder_comentario_tiktok`, `criar_automacao_tiktok`, `alterar_status_automacao_tiktok`, `publicar_tiktok` |
 
-Com a conexão **somente leitura** (`lilifunnels:read`), as 42 ferramentas de leitura funcionam e as 20 de escrita são recusadas.
+Com a conexão **somente leitura** (`lilifunnels:read`), as 42 ferramentas de leitura funcionam e as 21 de escrita são recusadas.

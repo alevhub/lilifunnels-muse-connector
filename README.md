@@ -111,7 +111,7 @@ Com esse escopo o Muse vê métricas, posts, comentários, leads, listas, automa
 |---|---|
 | `lilifunnels:read` | Consultas. Não muda nada na conta. |
 | `lilifunnels:publish` | Criar arte, abrir prévia, publicar e agendar posts e vídeos, responder comentários, cancelar agendamento. |
-| `lilifunnels:manage` | Criar e alterar automações, modelos de e-mail e campanhas de e-mail. |
+| `lilifunnels:manage` | Criar e alterar automações, modelos de e-mail e campanhas de e-mail, e criar listas. |
 
 Os escopos de escrita só podem ser liberados por um usuário com permissão de escrita na empresa.
 

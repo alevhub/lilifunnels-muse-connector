@@ -97,7 +97,7 @@ A Meta precisa de uma conta em que o revisor entre só com usuário e senha, sem
 - [x] Existe um escopo só de leitura: `lilifunnels:read`.
 - [x] Com ele, as ferramentas de escrita são recusadas pelo servidor (não depende do agente).
 - [x] Documentado para o usuário no [README](../README.md) ("Conectar só para leitura") e em [docs/autenticacao.md](autenticacao.md).
-- [x] Lista do que funciona em modo leitura: resumo no fim de [docs/ferramentas.md](ferramentas.md) (42 de leitura, 20 de escrita).
+- [x] Lista do que funciona em modo leitura: resumo no fim de [docs/ferramentas.md](ferramentas.md) (42 de leitura, 21 de escrita).
 - [ ] Testar no Muse uma conexão pedindo só `lilifunnels:read` e confirmar que as ferramentas de escrita são recusadas: **falta fazer**.
 - [ ] Confirmar em que tela do Muse o usuário escolhe os escopos. A tela de permissão do Lilifunnels aprova todos os escopos pedidos de uma vez, sem marcar um a um: **a confirmar** se a Meta aceita assim ou se pede a escolha na tela de permissão.
 

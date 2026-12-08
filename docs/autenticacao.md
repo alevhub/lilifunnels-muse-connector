@@ -150,7 +150,7 @@ O token de renovação é rotativo: guarde sempre o último recebido.
 |---|---|---|
 | `lilifunnels:read` | leitura | Todas as consultas. É obrigatório: sem ele o conector responde `403`. |
 | `lilifunnels:publish` | escrita | Gerar arte, abrir prévia, preparar envio de mídia, publicar e agendar, cancelar agendamento, responder comentários. |
-| `lilifunnels:manage` | escrita | Criar e alterar automações, modelos de e-mail e campanhas de e-mail. |
+| `lilifunnels:manage` | escrita | Criar e alterar automações, modelos de e-mail e campanhas de e-mail, e criar listas. |
 
 **Somente leitura:** peça apenas `scope=lilifunnels:read`, e não os três juntos. O token sai sem os escopos de escrita e toda ferramenta de escrita é recusada com uma mensagem de falta de permissão. Nada precisa ser configurado no Lilifunnels.
 
